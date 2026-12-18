@@ -1,0 +1,10 @@
+{
+  "id": "my-new-case",
+  "title": "Short name for the scenario",
+  "notes": "Kickoff: Feature name\nAttendees: Name (Role), Name (Role)\n\nName: First thing they said.\nName: Something that conflicts with it.",
+  "expected": {
+    "conflicts": [["keyword from side a", "keyword from side b"]],
+    "questions": [["vague word you planted"]],
+    "gaps": ["Accessibility", "Performance"]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "tracereq",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Requirements with receipts. AI drafts user stories from stakeholder notes, code verifies every item against the source.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test eval/verify.test.mjs",
+    "eval": "node --env-file=.env.local eval/run-eval.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "engines": {
+    "node": ">=20.6"
+  }
+}
