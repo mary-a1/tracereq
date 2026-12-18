@@ -1,74 +1,99 @@
 # TraceReq: requirements with receipts
 
-TraceReq turns messy stakeholder notes into user stories, acceptance criteria, open questions and conflicts. Then it checks every single item against the original notes before a person approves it.
+**Paste a meeting transcript. Leave with verified requirements, action items and a follow-up email.**
 
-**The model drafts. Code verifies. A person decides.**
+AI drafts the requirements. Code checks every item against what people actually said. A person reviews it and sends the recap.
 
-Built by [Maryan Ali](https://www.linkedin.com/in/maryanali-) as a portfolio project on verifying AI-generated output.
+**[Try the live demo](https://YOUR-VERCEL-LINK)** (no sign-up, the samples are free)
 
-## Why
+Built by [Maryan Ali](https://www.linkedin.com/in/maryanali-) | [Portfolio](https://maryan-portfolio.vercel.app)
 
-AI can turn a meeting transcript into a backlog in seconds. It can also invent a requirement nobody asked for and present it with total confidence. TraceReq makes the model cite an exact quote for every item, then uses plain code (not another AI call) to confirm that quote really exists in the notes.
+![TraceReq review screen](docs/review-screen.png)
 
-## How it works
+## The problem
 
-1. **Draft (AI).** The model returns structured JSON: stories, acceptance criteria, assumptions, open questions and conflicts. Every item must include the exact source quote.
-2. **Verify (code).** `lib/verify.js` runs deterministic checks:
-   - **Source check:** the quote is matched against the notes, ignoring case, punctuation and spacing. Exact match = Supported. 85% word overlap with one sentence = Close match. Anything else = Unverified.
-   - **Conflict check:** both sides of a disagreement must be real quotes.
-   - **Vague language check:** flags untestable words like "fast", "seamless" or "easy".
-   - **Gap check:** flags non-functional areas no story covers (security, access roles, performance, error handling, audit, accessibility, privacy).
-3. **Review (human).** Each tab asks one question. Stories are approved or rejected. Conflicts are resolved (with the decision) or kept open (with an owner). Questions are answered or assigned for follow-up. Assumptions are confirmed or sent for checking. NFR gaps are marked as needing attention or not relevant. Unverified items can't be accepted until a reviewer edits them.
-4. **Send.** One click builds a meeting recap (decisions, action items with owners, requirements, a traceability appendix), a Jira CSV of approved stories, and a follow-up email. These are built from the review, with no extra AI call.
+After a meeting, someone has to turn the conversation into a backlog. It takes hours, and details get lost. AI can do it in seconds, but it can also invent a requirement nobody asked for and present it with total confidence. If you weren't in the meeting, you can't tell the difference.
 
-## Run it locally
+TraceReq makes the AI cite the exact words behind every item, then uses plain code (not another AI) to confirm those words really appear in the notes.
+
+## How to use it
+
+1. **Paste your notes.** Meeting notes or a transcript. Put the meeting name on the first line and an `Attendees:` line under it. Or click a sample and choose **View prepared demo** to try it free.
+2. **Click Analyze with AI.** In about 10 seconds you get user stories, conflicts, open questions and assumptions. Each one shows a badge:
+   - **Supported:** the exact quote was found in the notes
+   - **Close match:** reworded, closest sentence highlighted
+   - **Assumption:** the AI says it inferred this
+   - **Unverified:** the quote doesn't exist in the notes, so the AI may have invented it
+3. **Review each tab.** Each tab asks one question. Click any item to see its source highlighted in the notes.
+
+   | Tab | The question | Your options |
+   |---|---|---|
+   | User stories | Will the team build this, and can QA test it? | Approve, Edit, Reject |
+   | Conflicts | Is this disagreement still open? | Mark resolved (record the decision), Keep open (assign an owner), Not a conflict |
+   | Open questions | Does someone need to answer this? | Answered (record the answer), Follow up (assign an owner), Not needed |
+   | Assumptions | Is this actually true? | Confirm, Needs checking (assign an owner), Wrong |
+   | NFR gaps | Does this missing area matter? | Needs attention, Not relevant |
+
+   Unverified items can't be accepted until you edit them.
+4. **Send it.** When you're done, export:
+   - **Recap (Markdown):** decisions, action items with owners and dates, requirements, and a traceability table linking every item to its source
+   - **Jira CSV:** approved stories, ready to import
+   - **Follow-up email:** a recap message built from your review, ready to copy
+
+![Follow-up email](docs/follow-up-email.png)
+
+## How the verification works
+
+The AI and the checks are deliberately separate. The model never grades its own work.
+
+| Check | What it does |
+|---|---|
+| Source check | Matches each cited quote against the notes, ignoring case, punctuation and spacing. Exact match = Supported. 85% word overlap with one sentence = Close match. Anything else = Unverified. |
+| Conflict check | Both sides of a disagreement must be real quotes. |
+| Vague language | Flags untestable words like "fast", "seamless" or "easy". |
+| NFR gaps | Flags areas no story covers: security, access roles, performance, error handling, audit, accessibility, privacy. |
+
+**What it can't do:** the checks prove a quote exists, not that the AI understood it correctly. That's why a person reviews every item.
+
+## Results
+
+Run on the three sample scenarios, each with planted conflicts, vague terms, gaps and one invented requirement:
+
+- All 3 invented requirements were caught as Unverified before review
+- 100% of planted conflicts, open questions and NFR gaps were flagged
+
+Run `npm run eval` to score live model output. Results are written to `eval/results/`.
+
+## Built with
+
+Next.js and React, the Claude API (Haiku 5.5, about a tenth of a cent per run), plain JavaScript for verification, deployed on Vercel. See [CHANGELOG.md](CHANGELOG.md) for how the project evolved, including the bugs found in testing.
+
+## Run your own copy
 
 ```bash
 npm install
-cp .env.example .env.local   # then add your API key
+cp .env.example .env.local   # add your ANTHROPIC_API_KEY
 npm run dev                  # open http://localhost:3000
+npm test                     # unit tests for the verification engine
 ```
 
-The three samples work with no API key ("View prepared demo"). The prepared demo drafts include planted mistakes so you can watch the checks catch them.
+To deploy, import the repo into Vercel and add `ANTHROPIC_API_KEY` under Environment Variables. API credits are prepaid, so a small top-up is a hard spending cap. The app also limits each visitor to 5 live runs per hour.
 
-## Tests and evaluation
-
-```bash
-npm test                 # unit tests for the verification engine, no key needed
-npm run eval -- --demo   # score the prepared demo drafts
-npm run eval             # live run against the model, writes eval/results/latest.md
-```
-
-Add test cases as JSON files in `eval/cases/` using `_template.json`. Each case has notes plus an answer key: the conflicts, vague terms and gaps you planted.
-
-## Deploy on Vercel
-
-1. Push this folder to a GitHub repo.
-2. In Vercel, choose **Add New Project** and import the repo.
-3. Under **Environment Variables**, add `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`).
-4. Deploy.
-
-The app uses Claude Haiku 5.5 by default, which costs about a tenth of a cent per run. To use a different model, set `ANTHROPIC_MODEL` (for example `claude-sonnet-5-5`). API credits are prepaid, so a $5 top-up is a hard cap on spend. The public demo also caps input at 12,000 characters and 5 live runs per visitor per hour.
-
-## Project structure
+<details>
+<summary>Project structure</summary>
 
 ```
 app/page.js              review interface
-app/api/analyze/route.js server route that calls the model (key never reaches the browser)
-lib/llm.js               prompt and model call (Anthropic or OpenAI)
+app/api/analyze/route.js server route that calls the model (the key never reaches the browser)
+lib/llm.js               prompt and model call, with a schema-enforced response
 lib/verify.js            verification engine, no AI involved
-lib/samples.js           fictional sample scenarios, demo drafts and answer keys
-lib/exporters.js         Markdown and Jira CSV export
+lib/exporters.js         recap, Jira CSV and follow-up email
+lib/samples.js           fictional sample scenarios and answer keys
 eval/verify.test.mjs     unit tests
 eval/run-eval.mjs        evaluation script
 ```
+</details>
 
 ## Privacy
 
 Use fictional or public text only. Notes are sent to the AI provider for one request and are not stored by this app. All samples are fictional.
-
-## Known limits and next steps
-
-- Close-match scoring uses word overlap, so a heavy paraphrase can show as Unverified even when it is fair. The reviewer can edit and approve it.
-- Vague-word and gap checks are keyword based. Extend the lists in `lib/verify.js` after each eval run.
-- Next: file upload, prioritization suggestions with reasons, and a security requirements checklist mode.
