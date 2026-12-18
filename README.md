@@ -4,7 +4,7 @@
 
 AI drafts the requirements. Code checks every item against what people actually said. A person reviews it and sends the recap.
 
-**[Try the live demo](https://YOUR-VERCEL-LINK)** (no sign-up, the samples are free)
+**[Try the live demo](https://tracereq-three.vercel.app)** (no sign-up, the samples are free)
 
 Built by [Maryan Ali](https://www.linkedin.com/in/maryanali-) | [Portfolio](https://maryan-portfolio.vercel.app)
 
